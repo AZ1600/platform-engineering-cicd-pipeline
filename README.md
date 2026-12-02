@@ -754,3 +754,26 @@ Olawale Azeez
 Cloud & Platform Engineer
 
 AWS • Azure • Kubernetes • Terraform • CI/CD • DevSecOps • Observability
+
+---
+
+## Supply-Chain Policy Regression Checks
+
+The pull-request validation workflow runs a Python standard-library-only suite
+before building the container:
+
+```bash
+python3 -m unittest discover -s tests -p 'test_*.py' -v
+```
+
+The suite checks that manual ECR publishing stays separate from unprivileged
+pull-request validation, publish job GitHub permissions remain narrowly scoped,
+the AWS OIDC trust remains tied to the `main` branch and AWS STS audience, and
+ECR image-write permissions remain repository-scoped. It also checks pinned
+external actions, SHA-based image tags, digest-based attestations, and the
+non-root, hardened container runtime contract.
+
+These are repository-policy regression checks, not a general YAML parser,
+security certification, AWS IAM simulation, or proof of a successful publish.
+They run offline without AWS credentials. Run them on every pull request and
+keep the production AWS publish workflow manually triggered.
