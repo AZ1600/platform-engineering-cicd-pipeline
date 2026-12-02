@@ -46,6 +46,59 @@ jobs:
             --skip-version-check \
             platform-cicd:test
 
+      - name: Generate CycloneDX SBOM
+        run: |
+          docker run --rm \
+            --volume /var/run/docker.sock:/var/run/docker.sock \
+            --volume "$PWD:/workspace" \
+            aquasec/trivy:0.73.0@sha256:7cced7cae583819fc7806d4cbc0dbbc7cad18b99f7d3e235192e6da8c091045c \
+            image \
+            --format cyclonedx \
+            --output /workspace/sbom.cdx.json \
+            --skip-version-check \
+            platform-cicd:test
+
+      - name: Validate CycloneDX SBOM
+        run: |
+          python3 -m json.tool sbom.cdx.json >/dev/null
+
+          python3 - <<'EOF'
+          import json
+
+          with open("sbom.cdx.json", encoding="utf-8") as f:
+              sbom = json.load(f)
+
+          if not isinstance(sbom, dict):
+              raise SystemExit("Invalid SBOM object")
+
+          if sbom.get("bomFormat") != "CycloneDX":
+              raise SystemExit("Invalid SBOM format")
+
+          spec = sbom.get("specVersion")
+          if not isinstance(spec, str) or not spec.strip():
+              raise SystemExit("Missing specification version")
+
+          components = sbom.get("components")
+
+          if not isinstance(components, list) or not components:
+              raise SystemExit("Missing SBOM components")
+
+          for component in components:
+              if not isinstance(component, dict) or not component.get("name"):
+                  raise SystemExit("Invalid SBOM component")
+
+          print("CycloneDX SBOM validated successfully")
+          print(f"Components discovered: {len(components)}")
+          EOF
+
+      - name: Upload CycloneDX SBOM artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: validation-sbom-${{ github.sha }}
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Verify container runs as non-root
         run: |
           test "$(docker run --rm platform-cicd:test id -u)" = "101"
