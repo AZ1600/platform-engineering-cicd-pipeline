@@ -1,6 +1,6 @@
 FROM nginx/nginx-unprivileged:mainline-alpine3.24@sha256:2f67b750ab262c5821e067286dd0dc1adaee0ee8418fbe4956e751ac614b668a
 
-USER root
+USER 0:0
 
 RUN apk add --no-cache \
     'busybox>=1.37.0-r32' \
