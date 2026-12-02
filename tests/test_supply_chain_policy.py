@@ -133,5 +133,40 @@ class SupplyChainPolicyTests(unittest.TestCase):
                 self.assertIn(guardrail, self.validation)
 
 
+    def test_publish_security_gate_runs_before_push(self):
+        build = self.publishing.index(
+            "- name: Build Docker image"
+        )
+        gate = self.publishing.index(
+            "- name: Pre-publish vulnerability security gate"
+        )
+        push = self.publishing.index(
+            "- name: Push Docker image to Amazon ECR"
+        )
+        self.assertLess(build, gate)
+        self.assertLess(gate, push)
+
+    def test_publish_security_gate_enforces_vulnerability_policy(self):
+        gate = self.publishing.split(
+            "- name: Pre-publish vulnerability security gate", 1
+        )[1].split("      - name:", 1)[0]
+
+        for control in (
+            "--scanners vuln",
+            "--severity HIGH,CRITICAL",
+            "--ignore-unfixed",
+            "--exit-code 1",
+            "$ECR_REGISTRY/$ECR_REPOSITORY:$IMAGE_TAG"
+        ):
+            self.assertIn(control, gate)
+
+        self.assertRegex(
+            gate, r"aquasec/trivy:\S+@sha256:[a-f0-9]{64}"
+        )
+        self.assertNotIn("continue-on-error", gate)
+        self.assertNotIn("|| true", gate)
+        self.assertNotIn("        if:", gate)
+
+
 if __name__ == "__main__":
     unittest.main()
