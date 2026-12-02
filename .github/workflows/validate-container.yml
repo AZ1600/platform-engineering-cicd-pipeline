@@ -21,6 +21,9 @@ jobs:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
+      - name: Verify supply-chain policy invariants
+        run: python3 -m unittest discover -s tests -p 'test_*.py' -v
+
       - name: Lint Dockerfile
         run: |
           docker run --rm -i \

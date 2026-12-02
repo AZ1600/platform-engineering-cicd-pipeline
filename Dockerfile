@@ -1,4 +1,13 @@
-FROM nginxinc/nginx-unprivileged:1.30.5-alpine3.24@sha256:15c994d10d6d78658721c3bcafff14cb281fba2a4bdf9d5ba92c416a472516e3
+FROM nginx/nginx-unprivileged:mainline-alpine3.24@sha256:2f67b750ab262c5821e067286dd0dc1adaee0ee8418fbe4956e751ac614b668a
+
+USER 0:0
+
+RUN apk add --no-cache \
+    'busybox>=1.37.0-r32' \
+    'busybox-binsh>=1.37.0-r32' \
+    'ssl_client>=1.37.0-r32' \
+    'libcrypto3>=3.5.10-r0' \
+    'libssl3>=3.5.10-r0'
 
 COPY --chown=101:101 src/ /usr/share/nginx/html/
 
