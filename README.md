@@ -8,6 +8,18 @@ This portfolio project uses GitHub Actions, Docker, Hadolint, Trivy, CycloneDX, 
 
 ## Latest verified results
 
+[Validate container #31](https://github.com/AZ1600/platform-engineering-cicd-pipeline/actions/runs/51335371993) passed on 23 December 2026 for [PR #25](https://github.com/AZ1600/platform-engineering-cicd-pipeline/pull/25).
+
+| Check | Result |
+| --- | --- |
+| Python tests | 27 passed (11 supply-chain, 8 SBOM, 8 runtime) |
+| CycloneDX inventory | 72 components passed the shared inventory checks |
+| Running NGINX container | HTTP smoke test and PID 1 identity, privilege and mount checks passed |
+
+In a separate local Docker test, I omitted `--read-only` on a network-isolated container. The validator detected the writable root mount and exited with code 1. The passing CI run exercised the hardened configuration. ECR publication and signing remain unverified for this revision.
+
+## Earlier validation evidence
+
 | Control | Evidence (2 December 2026) |
 | --- | --- |
 | Supply-chain policy regression tests | 11/11 passed |
@@ -19,7 +31,7 @@ This portfolio project uses GitHub Actions, Docker, Hadolint, Trivy, CycloneDX, 
 | Dependabot | GitHub Actions automation verified: three dependency update PRs created; Docker execution pending verification |
 | AWS ECR publication and signed attestations | Previously demonstrated; revalidation of the upgraded workflow deferred |
 
-[Latest verified CI run](https://github.com/AZ1600/platform-engineering-cicd-pipeline/actions/runs/46891059411) · [CycloneDX 1.7 evidence snapshot](docs/evidence/sbom.cdx.json) · [Engineering troubleshooting record](docs/troubleshooting.md)
+[2 December CI run](https://github.com/AZ1600/platform-engineering-cicd-pipeline/actions/runs/46891059411) · [CycloneDX 1.7 evidence snapshot](docs/evidence/sbom.cdx.json) · [Engineering troubleshooting record](docs/troubleshooting.md)
 
 The vulnerability result is point-in-time and limited to the configured scan policy; it is not a claim that the image has no vulnerabilities of any severity.
 
