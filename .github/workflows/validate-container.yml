@@ -98,6 +98,9 @@ jobs:
             http://localhost:8080 |
           grep --fixed-strings "Platform Engineering CI/CD Pipeline"
 
+      - name: Verify running container security settings
+        run: python3 scripts/check_runtime.py
+
       - name: Show container logs after failure
         if: failure()
         run: docker logs platform-cicd-test 2>/dev/null || true
