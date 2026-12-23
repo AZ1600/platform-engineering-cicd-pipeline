@@ -59,37 +59,7 @@ jobs:
             platform-cicd:test
 
       - name: Validate CycloneDX SBOM
-        run: |
-          python3 -m json.tool sbom.cdx.json >/dev/null
-
-          python3 - <<'EOF'
-          import json
-
-          with open("sbom.cdx.json", encoding="utf-8") as f:
-              sbom = json.load(f)
-
-          if not isinstance(sbom, dict):
-              raise SystemExit("Invalid SBOM object")
-
-          if sbom.get("bomFormat") != "CycloneDX":
-              raise SystemExit("Invalid SBOM format")
-
-          spec = sbom.get("specVersion")
-          if not isinstance(spec, str) or not spec.strip():
-              raise SystemExit("Missing specification version")
-
-          components = sbom.get("components")
-
-          if not isinstance(components, list) or not components:
-              raise SystemExit("Missing SBOM components")
-
-          for component in components:
-              if not isinstance(component, dict) or not component.get("name"):
-                  raise SystemExit("Invalid SBOM component")
-
-          print("CycloneDX SBOM validated successfully")
-          print(f"Components discovered: {len(components)}")
-          EOF
+        run: python3 scripts/validate_sbom.py sbom.cdx.json
 
       - name: Upload CycloneDX SBOM artifact
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
